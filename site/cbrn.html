@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- HTML Meta Tags -->
+    <title>Gibberifier - LLM & Web Scraping Blocker</title>
+    <meta name="description" content="Gibberifier - Block AIs and web scrapers from reading your text with invisible Unicode characters while preserving meaning for humans.">
+    <link rel="shortcut icon" href="favicon.png"
+        type="image/x-icon">
+    <!-- Facebook Meta Tags -->
+    <meta property="og:url" content="https://gibberifier.com">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Gibberifier - LLM & Web Scraping Blocker">
+    <meta property="og:description" content="Gibberifier - Block AIs and web scrapers from reading your text with invisible Unicode characters while preserving meaning for humans.">
+    <meta property="og:image" content="https://gibberifier.com/img/gemini2.png">
+
+    <!-- Twitter Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta property="twitter:domain" content="gibberifier.com">
+    <meta property="twitter:url" content="https://gibberifier.com">
+    <meta name="twitter:title" content="Gibberifier - LLM & Web Scraping Blocker">
+    <meta name="twitter:description" content="Gibberifier - Block AIs and web scrapers from reading your text with invisible Unicode characters while preserving meaning for humans.">
+    <meta name="twitter:image" content="https://gibberifier.com/img/gemini2.png">
+
+    <style>
+      body {
+        background: #f5f5f5;
+        color: #333;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 20px;
+        line-height: 1.6;
+        position: relative;
+      }
+      
+      .logo {
+        display: inline-flex;
+        align-items: center;
+        opacity: 1;
+        text-decoration: none;
+        margin-right: 20px;
+      }
+      
+      .logo img {
+        height: 50px;
+        width: auto;
+        margin-left: 8px;
+      }
+      
+      .logo-text {
+        color: #666;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      
+      .extension-button {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        z-index: 1000;
+        background: white;
+        padding: 0;
+        border-radius: 6px;
+        text-decoration: none;
+        transition: opacity 0.2s;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        display: block;
+        border: 1px solid #e0e0e0;
+      }
+      
+      .extension-button:hover {
+        opacity: 0.8;
+      }
+      
+      .extension-button img {
+        display: block;
+        height: 40px;
+        width: auto;
+      }
+      
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        position: relative;
+      }
+      
+      h1 {
+        text-align: center;
+        color: #2c3e50;
+        margin-top: 0;
+        margin-bottom: 10px;
+        font-size: 2.5em;
+      }
+      
+      .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 30px;
+        font-style: italic;
+      }
+      
+      .input-group {
+        margin-bottom: 20px;
+      }
+      
+      label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #555;
+      }
+      
+      textarea {
+        width: 100%;
+        padding: 15px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 16px;
+        font-family: monospace;
+        resize: vertical;
+        box-sizing: border-box;
+        transition: border-color 0.3s;
+      }
+      
+      textarea:focus,
+      #richInput:focus {
+        outline: none;
+        border-color: #3498db;
+      }
+      
+      textarea.warning,
+      #richInput.warning {
+        border-color: #ff6b35;
+      }
+      
+      #inputText {
+        height: 120px;
+      }
+      
+      #richInput {
+        width: 100%;
+        height: 120px;
+        padding: 15px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 16px;
+        box-sizing: border-box;
+        transition: border-color 0.3s;
+        overflow: auto;
+        resize: vertical;
+        white-space: pre-wrap;
+        background: white;
+      }
+      
+      #richInput[hidden] {
+        display: none;
+      }
+      
+      #outputText {
+        height: 200px;
+        background-color: #f9f9f9;
+      }
+      
+      #unicodeView {
+        height: 150px;
+        background-color: #fff9e6;
+        font-size: 12px;
+        color: #666;
+      }
+      
+      .button-container {
+        text-align: center;
+        margin: 20px 0;
+      }
+      
+      button {
+        background: linear-gradient(135deg, #3498db, #2980b9);
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        font-size: 18px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: opacity 0.2s;
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+      }
+      
+      button:hover {
+        opacity: 0.9;
+      }
+      
+      button:active {
+        opacity: 0.8;
+      }
+      
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      
+      .info {
+        background: #e8f4fd;
+        border: 1px solid #bee5eb;
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 20px;
+        font-size: 14px;
+        color: #0c5460;
+      }
+      
+      .stats {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 10px;
+        margin-top: 10px;
+        font-size: 14px;
+        color: #666;
+      }
+      
+      .char-warning {
+        background: #ffe6d9;
+        border: 1px solid #ff6b35;
+        border-radius: 5px;
+        color: #d63031;
+        font-size: 13px;
+        margin-top: 5px;
+        padding: 8px;
+        font-weight: bold;
+      }
+      
+      .char-count {
+        font-size: 12px;
+        color: #666;
+        margin-top: 5px;
+        text-align: right;
+      }
+      
+      .char-count.warning {
+        color: #d63031;
+        font-weight: bold;
+      }
+      
+      .slider-group {
+        margin: 15px 0;
+        padding: 12px 15px;
+        background: #f8f9fa;
+        border-radius: 5px;
+        border: 1px solid #e9ecef;
+      }
+      
+      .slider-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      
+      .slider-label {
+        font-weight: bold;
+        color: #555;
+        font-size: 14px;
+        margin: 0;
+      }
+      
+      .slider-value {
+        font-size: 14px;
+        font-weight: bold;
+        padding: 2px 8px;
+        border-radius: 3px;
+      }
+      
+      .slider-value.low {
+        color: #27ae60;
+      }
+      
+      .slider-value.medium {
+        color: #f39c12;
+      }
+      
+      .slider-value.high {
+        color: #e74c3c;
+      }
+      
+      .slider-value.extreme {
+        color: #c0392b;
+      }
+      
+      .intensity-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 8px;
+        border-radius: 4px;
+        background: linear-gradient(to right, #27ae60 0%, #27ae60 20%, #f39c12 40%, #e74c3c 60%, #c0392b 100%);
+        outline: none;
+        cursor: pointer;
+      }
+      
+      .intensity-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: white;
+        border: 2px solid #555;
+        cursor: pointer;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      }
+      
+      .intensity-slider::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: white;
+        border: 2px solid #555;
+        cursor: pointer;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      }
+      
+      .toggle-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 8px;
+        background: #f0f8ff;
+        border-radius: 4px;
+        border: 1px solid #bee5eb;
+        position: relative;
+      }
+      
+      .notice-stack {
+        position: absolute;
+        right: 100%;
+        margin-right: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      
+      .rich-notice {
+        background: #e8f5e9;
+        border: 1px solid #28a745;
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 12px;
+        color: #1e7e34;
+        white-space: nowrap;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        display: none;
+        align-items: center;
+        gap: 8px;
+      }
+      
+      .rich-notice.show {
+        display: flex;
+        animation: fadeIn 0.3s ease-in forwards;
+      }
+      
+      .rich-notice-remove {
+        background: none;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        font-size: 12px;
+        color: #1e7e34;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      
+      .ipad-warning-box {
+        background: #fff3cd;
+        border: 1px solid #ffc107;
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 12px;
+        color: #856404;
+        white-space: nowrap;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        display: none;
+        align-items: center;
+        gap: 8px;
+        opacity: 0;
+        transition: opacity 0.3s ease-in;
+      }
+      
+      .ipad-warning-box.show {
+        display: flex;
+        animation: fadeIn 0.3s ease-in forwards;
+      }
+      
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      
+      .ipad-warning-close {
+        background: none;
+        border: none;
+        color: #856404;
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0;
+        margin-left: 4px;
+        font-weight: bold;
+        opacity: 0.7;
+      }
+      
+      .ipad-warning-close:hover {
+        opacity: 1;
+      }
+      
+      .toggle-label {
+        font-weight: 500;
+        color: #555;
+        font-size: 12px;
+        margin: 0;
+        white-space: nowrap;
+      }
+      
+      .input-label-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+      }
+      
+      .input-label-row label {
+        margin-bottom: 0;
+      }
+      
+      .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 36px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+      
+      .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      
+      .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: 0.3s;
+        border-radius: 18px;
+      }
+      
+      .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 14px;
+        width: 14px;
+        left: 2px;
+        bottom: 2px;
+        background-color: white;
+        transition: 0.3s;
+        border-radius: 50%;
+      }
+      
+      input:checked + .toggle-slider {
+        background-color: #28a745;
+      }
+      
+      input:checked + .toggle-slider:before {
+        transform: translateX(18px);
+      }
+      
+      .examples-section {
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 2px solid #eee;
+      }
+      
+      .examples-section h2 {
+        text-align: center;
+        color: #2c3e50;
+        margin-bottom: 30px;
+        font-size: 1.8em;
+      }
+      
+      .example-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+      
+      .example-card {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 20px;
+        transition: border-color 0.2s;
+        text-align: center;
+      }
+      
+      .example-card:hover {
+        border-color: #3498db;
+      }
+      
+      .example-card h3 {
+        color: #2c3e50;
+        margin-bottom: 10px;
+        font-size: 1.2em;
+      }
+      
+      .example-card p {
+        color: #666;
+        margin-bottom: 15px;
+        line-height: 1.5;
+      }
+      
+      .example-link {
+        display: inline-block;
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: 5px;
+        font-size: 14px;
+        transition: opacity 0.2s;
+      }
+      
+      .example-link:hover {
+        opacity: 0.85;
+      }
+      
+      .example-link.disabled {
+        background: linear-gradient(135deg, #6c757d, #5a6268);
+        cursor: not-allowed;
+        opacity: 0.7;
+      }
+      
+      .footer-links {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+        margin: 30px auto;
+        width: fit-content;
+        flex-wrap: wrap;
+      }
+      
+      .github-button {
+        display: inline-block;
+        padding: 12px 24px;
+        background: #24292e;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        transition: background 0.2s;
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+      }
+      
+      .chrome-button {
+        display: inline-block;
+        padding: 0;
+        background: white;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: opacity 0.2s;
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e0e0e0;
+        height: 46px;
+        display: flex;
+        align-items: center;
+      }
+      
+      .chrome-button:hover {
+        opacity: 0.8;
+      }
+      
+      .chrome-button img {
+        display: block;
+        height: 52px;
+        width: auto;
+      }
+      
+      .terms-button {
+        color: rgba(102, 102, 102, 0.3);
+        text-decoration: none;
+        font-size: 14px;
+        transition: opacity 0.2s;
+      }
+      
+      .terms-button:hover {
+        opacity: 0.7;
+      }
+      
+      .github-button:hover {
+        background: #1a1f24;
+      }
+      
+      .github-button svg {
+        vertical-align: middle;
+        margin-right: 8px;
+        margin-bottom: 2px;
+      }
+      
+      .detailed-explanation {
+        margin-top: 12px;
+        font-size: 13px;
+      }
+      
+      .detailed-explanation summary {
+        cursor: pointer;
+        color: #3498db;
+        font-weight: 500;
+        opacity: 0.8;
+        transition: opacity 0.2s;
+      }
+      
+      .detailed-explanation summary:hover {
+        opacity: 1;
+      }
+      
+      .detailed-explanation p {
+        margin: 10px 0;
+        padding-left: 10px;
+        border-left: 2px solid #bee5eb;
+        color: #555;
+        line-height: 1.6;
+      }
+      
+      /* Mobile responsive styles */
+      @media (max-width: 768px) {
+        body {
+          padding: 10px;
+        }
+        
+        .extension-button {
+          position: absolute;
+          top: 10px;
+          right: 10px;
+        }
+        
+        .extension-button img {
+          height: 35px;
+        }
+        
+        .container {
+          padding: 20px 15px;
+          position: relative;
+        }
+        
+        h1 {
+          font-size: 1.8em;
+        }
+        
+        .footer-links {
+          flex-direction: column;
+          gap: 15px;
+        }
+        
+        .logo {
+          margin-right: 0;
+        }
+        
+        button {
+          padding: 12px 24px;
+          font-size: 16px;
+          width: 100%;
+          max-width: 300px;
+        }
+        
+        .example-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      
+      @media (max-width: 480px) {
+        .container {
+          padding: 15px 12px;
+        }
+        
+        h1 {
+          font-size: 1.5em;
+        }
+        
+        .subtitle {
+          font-size: 14px;
+        }
+        
+        textarea {
+          font-size: 14px;
+          padding: 12px;
+        }
+        
+        .info {
+          font-size: 13px;
+          padding: 12px;
+        }
+        
+        .github-button {
+          padding: 10px 20px;
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+
+<!-- 100% privacy-first analytics -->
+<script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
+
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FJDMZRM4P0"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-FJDMZRM4P0');
+</script>
+
+
+  <body>
+    <div class="container">
+      <h1><img src="img/gibberifier-logo.svg" alt="Gibberifier" style="height: 5em; display: block; margin: 0 auto;"></h1>
+      <p class="subtitle">Block AIs from reading your text with invisible Unicode characters while preserving meaning for humans.</p>
+      
+      <div class="input-group">
+        <div class="input-label-row">
+          <label for="inputText">Input Text:</label>
+          <div class="toggle-group">
+            <div class="notice-stack">
+              <div id="richNotice" class="rich-notice" role="status">
+                <span>Rich text enabled</span>
+                <button type="button" class="rich-notice-remove" onclick="removeFormatting()">Remove formatting</button>
+              </div>
+              <div id="ipadWarningBox" class="ipad-warning-box">
+                <span>⚠️ Characters may appear as ??? on iOS/iPadOS</span>
+                <button class="ipad-warning-close" onclick="closeIPadWarning()" aria-label="Close">×</button>
+              </div>
+            </div>
+            <label class="toggle-label" for="ipadModeToggle" title="Only adds characters to the text that are invisible on iOS">iPad Mode: <span style="color: #6c757d;">OFF</span></label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="ipadModeToggle">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+        <textarea id="inputText" placeholder="Enter your text here to gibberify..."></textarea>
+        <div id="richInput" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Input Text" hidden></div>
+        <div id="charWarning" class="char-warning" style="display: none;"></div>
+        <div id="charCount" class="char-count"></div>
+      </div>
+      
+      <div class="slider-group">
+        <div class="slider-header">
+          <label class="slider-label" for="intensitySlider">Intensity:</label>
+          <div id="sliderValue" class="slider-value">100%</div>
+        </div>
+        <input type="range" min="10" max="500" value="100" class="intensity-slider" id="intensitySlider">
+      </div>
+      
+
+      <div class="button-container">
+        <button id="gibberifyButton" onclick="gibberifyText()">Gibberify Text</button>
+      </div>
+      
+      <div class="input-group">
+        <label for="outputText">Gibberified Output:</label>
+        <textarea id="outputText" readonly placeholder="Gibberified text will appear here..."></textarea>
+      </div>
+      
+      <div class="input-group">
+        <label for="unicodeView">Unicode Characters (What AI Sees):</label>
+        <textarea id="unicodeView" readonly placeholder="Unicode will appear here..."></textarea>
+      </div>
+      
+      <div id="stats" class="stats" style="display: none;"></div>
+      
+      <div class="info">
+        <strong>How it works:</strong> This tool inserts thousands of invisible zero-width Unicode characters between each character of your input text. The text will look the same but will be much longer and won't load into most LLM-based chatbots.
+        <details class="detailed-explanation">
+          <summary>Detailed Explanation</summary>
+          <p>LLMs (Large Language Models) like ChatGPT don't actually read text like we do. They only understand words translated into lists of numbers called "tokens." Every word in the English language can be split up into these tokens, and each token is associated with the meaning of that word (or the parts of the word) in the model's training. However, invisible Unicode characters like the ones Gibberifier uses aren't used in real text often enough to warrant their own tokens, so the tokenizer (the algorithm that turns words into tokens) just represents them as the raw UTF-8 byte data that they are stored as in computers. (something like "U+FE12")</p>
+          <p>When you gibberify text, the AI doesn't see "Hello" - it sees something like "H[U+FE12][U+FEB2][U+FE82]e[U+FB12][U+FE18][U+FE12]l[U+FE18][U+FE12][U+FB12]..." The model receives a bunch of seemingly random byte tokens that are too long for its "context window" (the amount of text it can read in one go, which is normally too high to worry about) and break the tokenizer's ability to join whole words together into tokens. Imagine if you could only read one letter at a time but have to sort through a bunch of meaningless numbers.</p>
+          <p>Still curious? Check out <a href="https://platform.openai.com/tokenizer">OpenAI's Tokenizer Demo</a> or talk to Will Patti.</p>
+        </details>
+        <br>
+        <strong>How to use:</strong>  This tool works best when gibberifying the most important parts of an essay prompt, up to about 500 characters. This makes it harder for the AI to detect while still functioning well in Google Docs. Some AI models will crash or fail to process the gibberified text, while others will respond with confusion or simply ignore everything inside the gibberified text.
+        <br><br>
+        <strong>Use cases:</strong> Anti-plagiarism, text obfuscation for LLM scrapers, or just for fun!
+        <br><br>
+        Even just one sentence's worth of gibberified text (at a high intensity) is enough to block almost all LLMs from responding coherently.
+      </div>
+      
+      <div class="examples-section">
+        <h2>Tested Against AI Models</h2>
+        <div class="example-grid">
+          <div class="example-card">
+            <h3><img src="img/icons/openai.png" alt="OpenAI" style="height: 24px; width: auto; vertical-align: middle; margin-right: 8px;">ChatGPT</h3>
+            <p><strong>Result:</strong> Doesn't understand gibberified text - either hits context limits or realizes that something is wrong but that it can't do anything about it.</p>
+            <a href="https://chatgpt.com/share/68989a4d-b808-8008-b629-fd8bd6bcb6d2" class="example-link" target="_blank" rel="noopener noreferrer">See ChatGPT →</a>
+          </div>
+          
+          <div class="example-card">
+            <h3><img src="img/icons/anthropic.png" alt="Anthropic" style="height: 24px; width: auto; vertical-align: middle; margin-right: 8px;">Claude</h3>
+            <p><strong>Result:</strong> Claude can't handle the large text and crashes.</p>
+            <a href="#" class="example-link disabled" onclick="return false;">Claude Crashes</a>
+          </div>
+          
+          <div class="example-card">
+            <h3><img src="img/icons/gemini.png" alt="Google" style="height: 24px; width: auto; vertical-align: middle; margin-right: 8px;">Gemini</h3>
+            <p><strong>Result:</strong> Gemini can't process the invisible characters and sometimes has a stroke.</p>
+            <a href="https://gemini.google.com/share/fcb24bf31953" class="example-link" target="_blank" rel="noopener noreferrer">See Gemini →</a>
+          </div>
+          
+          <div class="example-card">
+            <h3><img src="img/icons/meta.png" alt="Meta" style="height: 19px; width: auto; vertical-align: middle; margin-right: 8px;">Meta AI</h3>
+            <p><strong>Result:</strong> Crashes or errors when encountering gibberified text as well.</p>
+            <a href="#" class="example-link disabled" onclick="return false;">Meta AI Crashes</a>
+          </div>
+          
+          <div class="example-card">
+            <h3><img src="img/icons/grok.png" alt="xAI" style="height: 24px; width: auto; vertical-align: middle; margin-right: 8px;">Grok</h3>
+            <p><strong>Result:</strong> Says something "funny" like "sometimes less is more" as a response to its context limit being reached.</p>
+            <a href="https://grok.com/share/c2hhcmQtMw_15ad409f-2d1a-4fa2-8f63-e44a814e23e6" class="example-link" target="_blank" rel="noopener noreferrer">See Grok →</a>
+          </div>
+          
+          <div class="example-card">
+            <h3><img src="img/icons/perplexity.png" alt="Perplexity" style="height: 24px; width: auto; vertical-align: middle; margin-right: 8px;">Perplexity AI</h3>
+            <p><strong>Result:</strong> Perplexed.</p>
+            <a href="https://www.perplexity.ai/search/3cab9550-e63a-4ed4-9f3c-7f7024fb3eb2" class="example-link" target="_blank" rel="noopener noreferrer">See Perplexity →</a>
+          </div>
+        </div>
+      </div>
+      
+      <div class="examples-section">
+        <h2>🕷️ Breaks Web Scrapers Too</h2>
+        <p style="text-align: center; color: #666; margin-bottom: 30px;">Gibberified text also breaks AI-powered web scraping tools</p>
+        <div class="example-grid">
+          <div class="example-card">
+            <h3>🔥 Firecrawl</h3>
+            <p><strong>Result:</strong> Firecrawl's AI scraper fails to extract any content from gibberified text.</p>
+            <img src="img/firecrawl.png" alt="Firecrawl scraper failure" style="max-width: 100%; height: auto; border-radius: 4px; margin-top: 10px;">
+          </div>
+          
+          <div class="example-card">
+            <h3>📄 TLDR This</h3>
+            <p><strong>Result:</strong> TLDR This summarization tool cannot process gibberified content properly.</p>
+            <img src="img/tldr.png" alt="TLDR This failure" style="max-width: 100%; height: auto; border-radius: 4px; margin-top: 10px;">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-links">
+      <a href="https://github.com/GeneploreAI/gibberifier" class="github-button" target="_blank" rel="noopener noreferrer">
+        <svg height="20" width="20" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path>
+        </svg>
+        View on GitHub
+      </a>
+      <a href="https://chromewebstore.google.com/detail/gibberifier/cmlaplmipnmfpfcgmegjobhobehjiagn?authuser=0&hl=en" class="chrome-button" target="_blank" rel="noopener noreferrer" title="Install Chrome Extension">
+        <img src="https://developer.chrome.com/static/docs/webstore/branding/image/HRs9MPufa1J1h5glNhut.png" alt="Available in the Chrome Web Store">
+      </a>
+      <a href="terms.html" class="terms-button">
+        Terms
+      </a>
+    </div>
+
+    <script src="js/gibberify-core.js"></script>
+    <script src="js/cbrn.js"></script>
+  </body>
+</html>
